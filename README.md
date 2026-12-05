@@ -125,14 +125,21 @@ npm run format       # Prettier
 改了 schema 檔，檢查器的行為會跟著變，不需要另外改規則；
 但 schema 若用到檢查器還沒實作的 keyword，建置後一載入資料就會明確報錯，屆時在 `validate.js` 補上。
 
+### CI
+
+每次 push 到 `main` 與每個 PR，GitHub Actions 會跑格式檢查、測試、建置，並用建置出來的 `embed.js` 檢查、內嵌範例。
+
 ### 發布
+
+推送 `v*` 的 tag 後，GitHub Actions 會測試、建置，並建立附上三個檔案的 Release：
 
 ```bash
 npm version <patch|minor|major> --no-git-tag-version   # 改 package.json 的版本
-npm run build && npm test
-git commit -am "chore: bump version to X.Y.Z" && git tag vX.Y.Z && git push --follow-tags
-gh release create vX.Y.Z dist/viewer.html dist/embed.js dist/topology.schema.json
+git commit -am "chore: bump version to X.Y.Z"
+git tag vX.Y.Z && git push origin main vX.Y.Z
 ```
+
+tag 必須和 `package.json` 的版本一致，否則發布會失敗。Release 說明自動產生，需要的話事後在 GitHub 上補充。
 
 ## 內含的第三方元件
 

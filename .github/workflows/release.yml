@@ -1,0 +1,53 @@
+name: Release
+
+# 推送 v* 的 tag 時：測試、建置，並把三個檔案附到 GitHub Release。
+# 手動執行（workflow_dispatch）只做測試與建置，不會建立 Release，用來確認流程本身沒壞。
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: 建置並發布
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # 建立 Release 與上傳附件需要
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: 確認 tag 與 package.json 的版本一致
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$version" ]; then
+            echo "::error::tag 是 $TAG，但 package.json 的版本是 $version。請先更新版本再打 tag。"
+            exit 1
+          fi
+      - name: 格式檢查
+        run: npm run format:check
+      - name: 單元測試
+        run: npm test
+      - name: 建置
+        run: npm run build
+      - name: 用建置出來的 embed.js 檢查範例
+        run: node dist/embed.js --check examples/*.json
+      - name: 建立 Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" \
+            dist/viewer.html dist/embed.js dist/topology.schema.json \
+            --title "$TAG" --generate-notes --verify-tag
