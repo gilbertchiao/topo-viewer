@@ -6,11 +6,19 @@
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-05
+
+檢視器的行為與資料格式都沒有變。這是第一個由 GitHub Actions 自動建置並發布的版本。
+
 ### 新增
 
 - MIT 授權、安全性政策、貢獻指南、行為準則、issue 與 PR 範本。
 - CI 與 Release 自動化（GitHub Actions）、Dependabot。
 - GitHub Pages 線上示範（用範例資料）。
+
+### 修正
+
+- 建置時只取圖示的 `<svg>` 本體並檢查內容，不再用 regex 刪除註解（產出的檔案相同）。
 
 ## [0.1.3] - 2026-12-05
 
@@ -24,5 +32,6 @@
 - `topology.schema.json`：資料格式的 JSON Schema。
 - 兩份虛構範例：網路接線圖、服務流向圖。
 
-[Unreleased]: https://github.com/gilbertchiao/topo-viewer/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/gilbertchiao/topo-viewer/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/gilbertchiao/topo-viewer/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/gilbertchiao/topo-viewer/releases/tag/v0.1.3
