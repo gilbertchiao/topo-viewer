@@ -38,15 +38,25 @@ const ICONS = [
   'locate-fixed',
 ];
 
-/** 讀一個 Lucide 圖示，去掉授權註解與多餘空白。 */
+/**
+ * 讀一個 Lucide 圖示，只取 <svg>…</svg> 本體並壓掉多餘空白。
+ * 檔案開頭的授權註解不在取出的範圍內（授權資訊另外寫在 viewer.html 的函式庫註解裡）。
+ * 取出的內容會以 innerHTML 放進頁面，所以這裡確認它只含預期的 SVG 標記。
+ */
 function loadIcon(name) {
   const file = path.join(ROOT, 'node_modules', 'lucide-static', 'icons', `${name}.svg`);
   if (!fs.existsSync(file)) {
     throw new Error(`找不到圖示 ${name}（${file}）`);
   }
-  return fs
-    .readFileSync(file, 'utf8')
-    .replace(/<!--[\s\S]*?-->/g, '')
+  const match = /<svg[\s\S]*<\/svg>/.exec(fs.readFileSync(file, 'utf8'));
+  if (!match) {
+    throw new Error(`圖示 ${name} 的檔案裡找不到 <svg> 標記（${file}）`);
+  }
+  const svg = match[0];
+  if (/<!--|<script|\son[a-z]+\s*=|javascript:/i.test(svg)) {
+    throw new Error(`圖示 ${name} 含有不該出現的內容（註解、script 或事件屬性），拒絕內嵌`);
+  }
+  return svg
     .replace(/\s+/g, ' ')
     .replace(/> </g, '><')
     .replace('<svg', '<svg aria-hidden="true"')
