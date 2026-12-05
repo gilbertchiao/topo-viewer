@@ -1,0 +1,69 @@
+name: 回報問題
+description: 檢視器或 embed.js 的行為不如預期
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **這個 repo 是公開的，請不要貼真實場站的資料或截圖。**
+        重現用的資料請改成虛構內容（IP 用 192.0.2.0/24 等文件保留位址），或只描述資料的形狀。
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: '`node embed.js --version` 的輸出，或 Release 的版本號'
+      placeholder: 0.1.3
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 哪個部分
+      options:
+        - 檢視器（viewer.html）
+        - 內嵌腳本（embed.js）
+        - 資料格式或檢查
+        - 文件
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 環境
+      description: 瀏覽器與版本、作業系統；embed.js 的問題請附 Node.js 版本
+      placeholder: Chrome 142 / Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 重現步驟
+      description: 一步一步寫，並附上能重現的虛構資料（或說明用哪一份 examples/ 範例）
+      placeholder: |
+        1. 開啟 viewer.html，載入 examples/network-sample.json
+        2. 點「1F 樓層交換器」
+        3. ……
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 預期的結果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 實際的結果
+      description: 有錯誤訊息請完整貼上；畫面問題請附用虛構資料截的圖
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 送出前確認
+      options:
+        - label: 內容與附件裡沒有真實場站的資料
+          required: true
+        - label: 已用最新的 Release 確認問題仍然存在
+          required: true

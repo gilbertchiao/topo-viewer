@@ -141,6 +141,17 @@ git tag vX.Y.Z && git push origin main vX.Y.Z
 
 tag 必須和 `package.json` 的版本一致，否則發布會失敗。Release 說明自動產生，需要的話事後在 GitHub 上補充。
 
+## 參與與回報
+
+- 問題與建議：開 [issue](https://github.com/gilbertchiao/topo-viewer/issues)。**請不要貼真實場站的資料。**
+- 安全性問題：見 [安全性政策](docs/SECURITY.md)，請用私下回報。
+- 想送 PR：見 [貢獻指南](docs/CONTRIBUTING.md) 與 [行為準則](docs/CODE_OF_CONDUCT.md)。
+- 各版本的變更：見 [CHANGELOG](CHANGELOG.md)。
+
+## 授權
+
+[MIT](LICENSE)。內含的第三方元件各自依其授權，見下表。
+
 ## 內含的第三方元件
 
 | 元件            | 版本   | 授權 |

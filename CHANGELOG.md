@@ -1,0 +1,27 @@
+# 變更紀錄
+
+格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，
+版本號遵循 [Semantic Versioning](https://semver.org/lang/zh-TW/)。
+資料格式另有自己的版本（`schemaVersion`），規則見 [資料格式說明](docs/data-format.md)。
+
+## [Unreleased]
+
+### 新增
+
+- MIT 授權、安全性政策、貢獻指南、行為準則、issue 與 PR 範本。
+- CI 與 Release 自動化（GitHub Actions）、Dependabot。
+
+## [0.1.3] - 2026-12-05
+
+第一個公開版本。資料格式 `schemaVersion` 1.0。
+
+### 新增
+
+- `viewer.html`：單檔、離線可用的拓樸圖檢視器。群組收合展開、側欄詳細資料、搜尋、
+  上下游路徑標示、圖例、深淺色。
+- `embed.js`：檢查資料（`--check`），或把資料內嵌成可單獨傳閱的 HTML。
+- `topology.schema.json`：資料格式的 JSON Schema。
+- 兩份虛構範例：網路接線圖、服務流向圖。
+
+[Unreleased]: https://github.com/gilbertchiao/topo-viewer/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/gilbertchiao/topo-viewer/releases/tag/v0.1.3
