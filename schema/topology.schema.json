@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/gilbertchiao/topo-viewer/schema/topology.schema.json",
+  "title": "場站拓樸圖資料格式",
+  "description": "topo-viewer 的輸入格式，可描述網路接線圖（network）與服務流向圖（service）。除了本 schema，還有幾條 schema 表達不了的規則（id 唯一、參照必須存在、群組不可循環等），見 docs/data-format.md。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "meta", "nodes", "edges"],
+  "properties": {
+    "$schema": { "type": "string", "description": "選填，方便編輯器套用本 schema。" },
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "description": "格式版本，MAJOR.MINOR。檢視器支援 1.x。"
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "kind"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "site": { "type": "string" },
+        "kind": {
+          "enum": ["network", "service"],
+          "description": "network：由上而下排版、連線預設無箭頭；service：由左而右排版、連線預設有箭頭。"
+        },
+        "updated": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "note": { "type": "string" }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/group" }
+    },
+    "nodes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/node" }
+    },
+    "edges": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/edge" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\s]+$",
+      "description": "識別字，不可含空白。"
+    },
+    "attrs": {
+      "type": "object",
+      "description": "自由的 key-value，檢視器依原順序全部顯示。值為純量，或純量陣列（例如多個 IP）。",
+      "additionalProperties": {
+        "anyOf": [
+          { "$ref": "#/$defs/scalar" },
+          { "type": "array", "items": { "$ref": "#/$defs/scalar" } }
+        ]
+      }
+    },
+    "scalar": { "type": ["string", "number", "boolean", "null"] },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "url"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://",
+          "description": "只接受 http 或 https。"
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string", "minLength": 1 },
+        "parent": {
+          "type": ["string", "null"],
+          "description": "上層群組的 id；最上層填 null 或省略。"
+        },
+        "kind": { "type": "string", "description": "自由字串，例如 site、room、floor、zone。" },
+        "collapsed": {
+          "type": "boolean",
+          "description": "開啟時是否收合。省略時：底下沒有子群組的群組收合，其餘展開。"
+        },
+        "attrs": { "$ref": "#/$defs/attrs" },
+        "links": { "type": "array", "items": { "$ref": "#/$defs/link" } }
+      }
+    },
+    "member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["verified", "inferred", "missing"] },
+        "attrs": { "$ref": "#/$defs/attrs" }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string", "minLength": 1 },
+        "kind": {
+          "type": "string",
+          "description": "自由字串，例如 switch、firewall、server、sensor。同 kind 同色。"
+        },
+        "group": {
+          "type": ["string", "null"],
+          "description": "所屬群組的 id；不屬於任何群組填 null 或省略。"
+        },
+        "status": { "enum": ["verified", "inferred", "missing"], "default": "verified" },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "聚合節點代表的設備數。省略時取 members 的筆數，沒有 members 則為 1。"
+        },
+        "members": {
+          "type": "array",
+          "description": "聚合節點的成員清單，可以只列一部分，但筆數不可超過 count。",
+          "items": { "$ref": "#/$defs/member" }
+        },
+        "attrs": { "$ref": "#/$defs/attrs" },
+        "links": { "type": "array", "items": { "$ref": "#/$defs/link" } }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "target"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "節點 id（不可填群組 id）。上游端：網路圖為靠近核心的一端，服務圖為發起連線的一端。"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "description": "節點 id（不可填群組 id）。下游端。"
+        },
+        "sourcePort": { "type": "string" },
+        "targetPort": { "type": "string" },
+        "kind": {
+          "type": "string",
+          "description": "自由字串，例如 fiber、copper、lacp、https、mysql。同 kind 同色。"
+        },
+        "speed": { "type": "string" },
+        "directed": {
+          "type": "boolean",
+          "description": "是否畫箭頭。省略時 network 為 false、service 為 true。不影響排版與上下游判定。"
+        },
+        "status": { "enum": ["verified", "inferred", "missing"], "default": "verified" },
+        "label": { "type": "string" },
+        "attrs": { "$ref": "#/$defs/attrs" }
+      }
+    }
+  }
+}

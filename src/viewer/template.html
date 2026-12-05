@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>拓樸圖檢視器</title>
+    <link rel="icon" href="/*__FAVICON__*/" />
+    <style>
+      /*__CSS__*/
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="title-block">
+        <h1 id="doc-title">拓樸圖檢視器</h1>
+        <p id="doc-subtitle" class="subtitle"></p>
+      </div>
+
+      <div class="search" id="search-box">
+        <span class="search-icon"><!--icon:search--></span>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="搜尋名稱、IP、MAC、埠號…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="搜尋"
+          disabled
+        />
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+
+      <div class="toolbar" role="toolbar" aria-label="工具列">
+        <button type="button" id="btn-expand-all" title="全部展開" disabled>
+          <!--icon:chevrons-up-down--><span>全部展開</span>
+        </button>
+        <button type="button" id="btn-collapse-all" title="回到預設的收合狀態" disabled>
+          <!--icon:chevrons-down-up--><span>預設收合</span>
+        </button>
+        <span class="divider"></span>
+        <button type="button" id="btn-zoom-out" class="icon-only" title="縮小" disabled>
+          <!--icon:zoom-out-->
+        </button>
+        <button type="button" id="btn-zoom-in" class="icon-only" title="放大" disabled>
+          <!--icon:zoom-in-->
+        </button>
+        <button type="button" id="btn-fit" class="icon-only" title="顯示全圖" disabled>
+          <!--icon:maximize-->
+        </button>
+        <span class="divider"></span>
+        <button type="button" id="btn-legend" title="顯示或隱藏圖例" disabled>
+          <!--icon:map--><span>圖例</span>
+        </button>
+        <button type="button" id="btn-theme" class="icon-only" title="切換深淺色">
+          <span class="when-light"><!--icon:moon--></span>
+          <span class="when-dark"><!--icon:sun--></span>
+        </button>
+        <button type="button" id="btn-open" title="載入 JSON 檔">
+          <!--icon:folder-open--><span>開啟檔案</span>
+        </button>
+        <input id="file-input" type="file" accept=".json,application/json" hidden />
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="canvas-wrap" id="canvas-wrap">
+        <div id="cy" aria-label="拓樸圖"></div>
+
+        <div id="welcome" class="overlay-panel">
+          <div class="welcome-card">
+            <span class="welcome-icon"><!--icon:upload--></span>
+            <h2>載入拓樸資料</h2>
+            <p>把 JSON 檔拖到這裡，或按下方按鈕選擇檔案。</p>
+            <button type="button" id="btn-open-welcome" class="primary">
+              <!--icon:folder-open--><span>選擇 JSON 檔</span>
+            </button>
+            <p class="hint">資料只在這台電腦的瀏覽器裡讀取，不會上傳到任何地方。</p>
+          </div>
+        </div>
+
+        <div id="error-panel" class="overlay-panel" hidden>
+          <div class="error-card">
+            <h2><!--icon:triangle-alert--><span id="error-title">無法載入</span></h2>
+            <p id="error-summary"></p>
+            <ol id="error-list"></ol>
+            <div class="actions">
+              <button type="button" id="btn-open-error" class="primary">
+                <!--icon:folder-open--><span>改選其他檔案</span>
+              </button>
+              <button type="button" id="btn-error-back" hidden><span>回到目前的圖</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="drop-hint" class="drop-hint" hidden>放開以載入 JSON</div>
+        <div id="notice" class="notice" hidden></div>
+
+        <aside id="legend" class="legend" hidden>
+          <header>
+            <h2>圖例</h2>
+            <button type="button" id="btn-legend-close" class="icon-only" title="關閉圖例">
+              <!--icon:x-->
+            </button>
+          </header>
+          <div id="legend-body"></div>
+        </aside>
+      </section>
+
+      <aside class="sidebar" id="sidebar" aria-label="詳細資料">
+        <div id="detail"></div>
+      </aside>
+    </main>
+
+    <script id="topo-data" type="application/json">
+      null
+    </script>
+    <script>
+      /*__LIBS__*/
+    </script>
+    <script>
+      /*__APP__*/
+    </script>
+  </body>
+</html>

@@ -1,0 +1,454 @@
+{
+  "schemaVersion": "1.0",
+  "meta": {
+    "title": "範例場站服務流向圖",
+    "site": "範例場站",
+    "kind": "service",
+    "updated": "2026-12-05",
+    "note": "虛構範例資料。"
+  },
+  "groups": [
+    {
+      "id": "ext",
+      "label": "對外",
+      "kind": "zone",
+      "collapsed": false
+    },
+    {
+      "id": "dc",
+      "label": "機房",
+      "kind": "site",
+      "attrs": {
+        "網域": "example.com"
+      }
+    },
+    {
+      "id": "dmz",
+      "label": "DMZ",
+      "parent": "dc",
+      "kind": "zone",
+      "collapsed": false
+    },
+    {
+      "id": "app",
+      "label": "應用層",
+      "parent": "dc",
+      "kind": "zone",
+      "collapsed": false
+    },
+    {
+      "id": "data",
+      "label": "資料層",
+      "parent": "dc",
+      "kind": "zone"
+    },
+    {
+      "id": "ops",
+      "label": "維運",
+      "kind": "zone"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "一般使用者",
+      "kind": "client",
+      "group": "ext",
+      "attrs": {
+        "入口": "https://www.example.com"
+      }
+    },
+    {
+      "id": "admin",
+      "label": "維運人員",
+      "kind": "client",
+      "group": "ext"
+    },
+    {
+      "id": "pay",
+      "label": "付款閘道",
+      "kind": "external",
+      "group": "ext",
+      "attrs": {
+        "網域": "pay.example.net"
+      }
+    },
+    {
+      "id": "sms",
+      "label": "簡訊服務",
+      "kind": "external",
+      "group": "ext",
+      "attrs": {
+        "網域": "sms.example.net"
+      }
+    },
+    {
+      "id": "cdn",
+      "label": "CDN",
+      "kind": "cdn",
+      "group": "ext",
+      "attrs": {
+        "網域": "cdn.example.com"
+      }
+    },
+    {
+      "id": "lb",
+      "label": "負載平衡 LB",
+      "kind": "lb",
+      "group": "dmz",
+      "attrs": {
+        "IP": "203.0.113.20",
+        "Port": [80, 443]
+      }
+    },
+    {
+      "id": "web",
+      "label": "Web 伺服器",
+      "kind": "web",
+      "group": "dmz",
+      "count": 3,
+      "members": [
+        {
+          "label": "web-01",
+          "attrs": {
+            "IP": "192.0.2.41",
+            "版本": "nginx 1.27"
+          }
+        },
+        {
+          "label": "web-02",
+          "attrs": {
+            "IP": "192.0.2.42",
+            "版本": "nginx 1.27"
+          }
+        },
+        {
+          "label": "web-03",
+          "attrs": {
+            "IP": "192.0.2.43",
+            "版本": "nginx 1.27"
+          }
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "label": "API 服務",
+      "kind": "api",
+      "group": "app",
+      "count": 2,
+      "members": [
+        {
+          "label": "api-01",
+          "attrs": {
+            "IP": "192.0.2.51"
+          }
+        },
+        {
+          "label": "api-02",
+          "attrs": {
+            "IP": "192.0.2.52"
+          }
+        }
+      ]
+    },
+    {
+      "id": "worker",
+      "label": "背景 Worker",
+      "kind": "worker",
+      "group": "app",
+      "attrs": {
+        "IP": "192.0.2.55",
+        "用途": "非同步工作與通知"
+      }
+    },
+    {
+      "id": "mq",
+      "label": "訊息佇列 MQ",
+      "kind": "queue",
+      "group": "app",
+      "attrs": {
+        "IP": "192.0.2.56",
+        "Port": 5672
+      }
+    },
+    {
+      "id": "redis",
+      "label": "Redis 快取",
+      "kind": "cache",
+      "group": "data",
+      "attrs": {
+        "IP": "198.51.100.61",
+        "Port": 6379
+      }
+    },
+    {
+      "id": "mysql-p",
+      "label": "MySQL 主庫",
+      "kind": "db",
+      "group": "data",
+      "attrs": {
+        "IP": "198.51.100.62",
+        "Port": 3306,
+        "角色": "primary"
+      }
+    },
+    {
+      "id": "mysql-r",
+      "label": "MySQL 從庫",
+      "kind": "db",
+      "group": "data",
+      "attrs": {
+        "IP": "198.51.100.63",
+        "Port": 3306,
+        "角色": "replica"
+      }
+    },
+    {
+      "id": "s3",
+      "label": "物件儲存",
+      "kind": "storage",
+      "group": "data",
+      "attrs": {
+        "網域": "storage.example.com"
+      }
+    },
+    {
+      "id": "prom",
+      "label": "Prometheus 監控",
+      "kind": "monitor",
+      "group": "ops",
+      "attrs": {
+        "IP": "198.51.100.71"
+      }
+    },
+    {
+      "id": "grafana",
+      "label": "Grafana 儀表板",
+      "kind": "monitor",
+      "group": "ops",
+      "attrs": {
+        "網域": "grafana.example.com"
+      }
+    },
+    {
+      "id": "log",
+      "label": "日誌收集",
+      "kind": "log",
+      "group": "ops",
+      "status": "inferred",
+      "attrs": {
+        "IP": "198.51.100.72",
+        "備註": "由防火牆規則推測"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "user",
+      "target": "cdn",
+      "kind": "https",
+      "attrs": {
+        "Port": 443,
+        "用途": "靜態資源與網頁"
+      }
+    },
+    {
+      "source": "cdn",
+      "target": "lb",
+      "kind": "https",
+      "label": "HTTPS 443",
+      "attrs": {
+        "Port": 443,
+        "用途": "回源請求"
+      }
+    },
+    {
+      "source": "lb",
+      "target": "web",
+      "kind": "http",
+      "attrs": {
+        "Port": 80,
+        "用途": "轉送請求至 Web"
+      }
+    },
+    {
+      "source": "web",
+      "target": "api",
+      "kind": "http",
+      "attrs": {
+        "Port": 8080,
+        "用途": "前端呼叫 API"
+      }
+    },
+    {
+      "source": "api",
+      "target": "redis",
+      "kind": "redis",
+      "attrs": {
+        "Port": 6379,
+        "用途": "工作階段與快取"
+      }
+    },
+    {
+      "source": "api",
+      "target": "mysql-p",
+      "kind": "mysql",
+      "label": "MySQL 3306",
+      "attrs": {
+        "Port": 3306,
+        "用途": "寫入資料"
+      }
+    },
+    {
+      "source": "api",
+      "target": "mysql-r",
+      "kind": "mysql",
+      "status": "inferred",
+      "attrs": {
+        "Port": 3306,
+        "用途": "唯讀查詢"
+      }
+    },
+    {
+      "source": "mysql-p",
+      "target": "mysql-r",
+      "kind": "mysql",
+      "label": "複寫",
+      "attrs": {
+        "Port": 3306,
+        "用途": "主從複寫"
+      }
+    },
+    {
+      "source": "mysql-r",
+      "target": "mysql-p",
+      "kind": "mysql",
+      "status": "inferred",
+      "attrs": {
+        "Port": 3306,
+        "用途": "複寫狀態回報"
+      }
+    },
+    {
+      "source": "api",
+      "target": "mq",
+      "kind": "amqp",
+      "attrs": {
+        "Port": 5672,
+        "用途": "發佈非同步工作"
+      }
+    },
+    {
+      "source": "mq",
+      "target": "worker",
+      "kind": "amqp",
+      "attrs": {
+        "Port": 5672,
+        "用途": "派送工作"
+      }
+    },
+    {
+      "source": "worker",
+      "target": "api",
+      "kind": "http",
+      "attrs": {
+        "Port": 8080,
+        "用途": "處理結果回呼"
+      }
+    },
+    {
+      "source": "worker",
+      "target": "mysql-p",
+      "kind": "mysql",
+      "attrs": {
+        "Port": 3306,
+        "用途": "更新處理結果"
+      }
+    },
+    {
+      "source": "worker",
+      "target": "sms",
+      "kind": "https",
+      "attrs": {
+        "Port": 443,
+        "用途": "發送簡訊通知"
+      }
+    },
+    {
+      "source": "api",
+      "target": "pay",
+      "kind": "https",
+      "label": "HTTPS 443",
+      "attrs": {
+        "Port": 443,
+        "用途": "建立付款交易"
+      }
+    },
+    {
+      "source": "pay",
+      "target": "lb",
+      "kind": "https",
+      "attrs": {
+        "Port": 443,
+        "用途": "付款結果 webhook"
+      }
+    },
+    {
+      "source": "api",
+      "target": "s3",
+      "kind": "https",
+      "attrs": {
+        "Port": 443,
+        "用途": "上傳與讀取檔案"
+      }
+    },
+    {
+      "source": "admin",
+      "target": "grafana",
+      "kind": "https",
+      "attrs": {
+        "Port": 443,
+        "用途": "檢視監控儀表板"
+      }
+    },
+    {
+      "source": "grafana",
+      "target": "prom",
+      "kind": "http",
+      "attrs": {
+        "Port": 9090,
+        "用途": "查詢指標"
+      }
+    },
+    {
+      "source": "prom",
+      "target": "api",
+      "kind": "http",
+      "attrs": {
+        "Port": 9100,
+        "用途": "抓取指標"
+      }
+    },
+    {
+      "source": "api",
+      "target": "log",
+      "kind": "syslog",
+      "status": "inferred",
+      "attrs": {
+        "Port": 514,
+        "用途": "傳送應用日誌"
+      }
+    },
+    {
+      "source": "web",
+      "target": "log",
+      "kind": "syslog",
+      "status": "inferred",
+      "attrs": {
+        "Port": 514,
+        "用途": "傳送存取日誌"
+      }
+    }
+  ]
+}

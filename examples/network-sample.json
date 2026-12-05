@@ -1,0 +1,1116 @@
+{
+  "schemaVersion": "1.0",
+  "meta": {
+    "title": "範例場站網路接線圖",
+    "site": "範例場站",
+    "kind": "network",
+    "updated": "2026-12-05",
+    "note": "虛構範例資料，所有 IP、MAC 皆為文件保留位址。"
+  },
+  "groups": [
+    {
+      "id": "site",
+      "label": "範例場站",
+      "kind": "site",
+      "attrs": {
+        "地址": "範例市範例路 1 號",
+        "聯絡網域": "example.com"
+      }
+    },
+    {
+      "id": "room",
+      "label": "機房",
+      "parent": "site",
+      "kind": "room",
+      "collapsed": false,
+      "attrs": {
+        "位置": "B1",
+        "備援電源": true
+      }
+    },
+    {
+      "id": "f1",
+      "label": "1F",
+      "parent": "site",
+      "kind": "floor"
+    },
+    {
+      "id": "f2",
+      "label": "2F",
+      "parent": "site",
+      "kind": "floor"
+    },
+    {
+      "id": "z1a",
+      "label": "1F A 區",
+      "parent": "f1",
+      "kind": "zone"
+    },
+    {
+      "id": "z1b",
+      "label": "1F B 區",
+      "parent": "f1",
+      "kind": "zone"
+    },
+    {
+      "id": "z1c",
+      "label": "1F C 區",
+      "parent": "f1",
+      "kind": "zone"
+    },
+    {
+      "id": "z2a",
+      "label": "2F A 區",
+      "parent": "f2",
+      "kind": "zone"
+    },
+    {
+      "id": "z2b",
+      "label": "2F B 區",
+      "parent": "f2",
+      "kind": "zone"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "isp",
+      "label": "ISP 線路",
+      "kind": "isp",
+      "attrs": {
+        "業者": "範例電信",
+        "線路編號": "EX-0001",
+        "頻寬": "1G",
+        "IP": "203.0.113.2"
+      }
+    },
+    {
+      "id": "fw",
+      "label": "防火牆 FW-01",
+      "kind": "firewall",
+      "group": "room",
+      "attrs": {
+        "型號": "FW-3000",
+        "IP": ["192.0.2.1", "203.0.113.10"],
+        "MAC": "00:00:5E:00:53:01",
+        "位置": "機房 Rack A1"
+      },
+      "links": [
+        {
+          "label": "管理介面",
+          "url": "https://example.com/fw-01"
+        }
+      ]
+    },
+    {
+      "id": "core1",
+      "label": "核心交換器 CORE-1",
+      "kind": "core-switch",
+      "group": "room",
+      "attrs": {
+        "型號": "CS-48X",
+        "IP": "192.0.2.2",
+        "MAC": "00:00:5E:00:53:02",
+        "位置": "機房 Rack A2",
+        "VLAN": [10, 20, 30, 99]
+      },
+      "links": [
+        {
+          "label": "管理介面",
+          "url": "https://example.com/core-1"
+        },
+        {
+          "label": "設定備份",
+          "url": "https://example.com/backup/core-1"
+        }
+      ]
+    },
+    {
+      "id": "core2",
+      "label": "核心交換器 CORE-2",
+      "kind": "core-switch",
+      "group": "room",
+      "attrs": {
+        "型號": "CS-48X",
+        "IP": "192.0.2.3",
+        "MAC": "00:00:5E:00:53:03",
+        "位置": "機房 Rack A3",
+        "VLAN": [10, 20, 30, 99]
+      }
+    },
+    {
+      "id": "srv-app",
+      "label": "應用伺服器 SRV-APP",
+      "kind": "server",
+      "group": "room",
+      "attrs": {
+        "IP": "192.0.2.11",
+        "MAC": "00:00:5E:00:53:04",
+        "作業系統": "Linux",
+        "位置": "機房 Rack B1"
+      }
+    },
+    {
+      "id": "srv-db",
+      "label": "資料庫伺服器 SRV-DB",
+      "kind": "server",
+      "group": "room",
+      "attrs": {
+        "IP": "192.0.2.12",
+        "MAC": "00:00:5E:00:53:05",
+        "作業系統": "Linux",
+        "位置": "機房 Rack B2"
+      }
+    },
+    {
+      "id": "srv-nvr",
+      "label": "影像錄影主機 NVR",
+      "kind": "server",
+      "group": "room",
+      "attrs": {
+        "IP": "192.0.2.13",
+        "MAC": "00:00:5E:00:53:06",
+        "儲存容量": "96 TB",
+        "位置": "機房 Rack B3"
+      }
+    },
+    {
+      "id": "srv-mgmt",
+      "label": "管理主機 SRV-MGMT",
+      "kind": "server",
+      "group": "room",
+      "status": "inferred",
+      "attrs": {
+        "IP": "192.0.2.14",
+        "備註": "由 ARP 表推測，尚未現場確認"
+      }
+    },
+    {
+      "id": "ups",
+      "label": "UPS 不斷電系統",
+      "kind": "ups",
+      "group": "room",
+      "attrs": {
+        "型號": "UPS-10K",
+        "IP": "192.0.2.15",
+        "位置": "機房 Rack C1"
+      }
+    },
+    {
+      "id": "wlc",
+      "label": "無線控制器 WLC",
+      "kind": "server",
+      "group": "room",
+      "attrs": {
+        "IP": "192.0.2.16",
+        "MAC": "00:00:5E:00:53:07",
+        "位置": "機房 Rack B4"
+      }
+    },
+    {
+      "id": "nas",
+      "label": "備份儲存 NAS",
+      "kind": "server",
+      "group": "room",
+      "attrs": {
+        "IP": "192.0.2.17",
+        "MAC": "00:00:5E:00:53:08",
+        "儲存容量": "48 TB",
+        "位置": "機房 Rack B5"
+      }
+    },
+    {
+      "id": "sw-1f",
+      "label": "1F 樓層交換器",
+      "kind": "switch",
+      "group": "f1",
+      "attrs": {
+        "型號": "SW-48G",
+        "IP": "192.0.2.21",
+        "MAC": "00:00:5E:00:53:09",
+        "VLAN": [10, 20, 30]
+      }
+    },
+    {
+      "id": "sw-2f",
+      "label": "2F 樓層交換器",
+      "kind": "switch",
+      "group": "f2",
+      "attrs": {
+        "型號": "SW-48G",
+        "IP": "192.0.2.22",
+        "MAC": "00:00:5E:00:53:0A",
+        "VLAN": [10, 20]
+      }
+    },
+    {
+      "id": "poe-1a",
+      "label": "1F A 區 PoE 交換器",
+      "kind": "poe-switch",
+      "group": "z1a",
+      "attrs": {
+        "型號": "PS-24P",
+        "IP": "192.0.2.31",
+        "MAC": "00:00:5E:00:53:0B",
+        "VLAN": 10,
+        "位置": "1F A 區 弱電箱"
+      }
+    },
+    {
+      "id": "z1a-sensor",
+      "label": "1F A 區 感測器",
+      "kind": "sensor",
+      "group": "z1a",
+      "count": 37,
+      "members": [
+        {
+          "label": "SP-1A-001",
+          "attrs": {
+            "IP": "198.51.100.10",
+            "MAC": "00:00:5E:00:53:0C",
+            "位置": "1F A 區 感測器1 號位"
+          }
+        },
+        {
+          "label": "SP-1A-002",
+          "attrs": {
+            "IP": "198.51.100.11",
+            "MAC": "00:00:5E:00:53:0D",
+            "位置": "1F A 區 感測器2 號位"
+          }
+        },
+        {
+          "label": "SP-1A-003",
+          "attrs": {
+            "IP": "198.51.100.12",
+            "MAC": "00:00:5E:00:53:0E",
+            "位置": "1F A 區 感測器3 號位"
+          }
+        },
+        {
+          "label": "SP-1A-004",
+          "attrs": {
+            "IP": "198.51.100.13",
+            "MAC": "00:00:5E:00:53:0F",
+            "位置": "1F A 區 感測器4 號位",
+            "備註": "最近一次巡檢未回應"
+          },
+          "status": "missing"
+        },
+        {
+          "label": "SP-1A-005",
+          "attrs": {
+            "IP": "198.51.100.14",
+            "MAC": "00:00:5E:00:53:10",
+            "位置": "1F A 區 感測器5 號位"
+          }
+        },
+        {
+          "label": "SP-1A-006",
+          "attrs": {
+            "IP": "198.51.100.15",
+            "MAC": "00:00:5E:00:53:11",
+            "位置": "1F A 區 感測器6 號位"
+          }
+        },
+        {
+          "label": "SP-1A-007",
+          "attrs": {
+            "IP": "198.51.100.16",
+            "MAC": "00:00:5E:00:53:12",
+            "位置": "1F A 區 感測器7 號位"
+          }
+        },
+        {
+          "label": "SP-1A-008",
+          "attrs": {
+            "IP": "198.51.100.17",
+            "MAC": "00:00:5E:00:53:13",
+            "位置": "1F A 區 感測器8 號位"
+          }
+        },
+        {
+          "label": "SP-1A-009",
+          "attrs": {
+            "IP": "198.51.100.18",
+            "MAC": "00:00:5E:00:53:14",
+            "位置": "1F A 區 感測器9 號位"
+          }
+        },
+        {
+          "label": "SP-1A-010",
+          "attrs": {
+            "IP": "198.51.100.19",
+            "MAC": "00:00:5E:00:53:15",
+            "位置": "1F A 區 感測器10 號位"
+          }
+        }
+      ],
+      "attrs": {
+        "VLAN": 10,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "z1a-camera",
+      "label": "1F A 區 攝影機",
+      "kind": "camera",
+      "group": "z1a",
+      "count": 12,
+      "members": [
+        {
+          "label": "CAM-1A-001",
+          "attrs": {
+            "IP": "198.51.100.30",
+            "MAC": "00:00:5E:00:53:16",
+            "位置": "1F A 區 攝影機1 號位"
+          }
+        },
+        {
+          "label": "CAM-1A-002",
+          "attrs": {
+            "IP": "198.51.100.31",
+            "MAC": "00:00:5E:00:53:17",
+            "位置": "1F A 區 攝影機2 號位"
+          }
+        },
+        {
+          "label": "CAM-1A-003",
+          "attrs": {
+            "IP": "198.51.100.32",
+            "MAC": "00:00:5E:00:53:18",
+            "位置": "1F A 區 攝影機3 號位"
+          }
+        },
+        {
+          "label": "CAM-1A-004",
+          "attrs": {
+            "IP": "198.51.100.33",
+            "MAC": "00:00:5E:00:53:19",
+            "位置": "1F A 區 攝影機4 號位"
+          }
+        },
+        {
+          "label": "CAM-1A-005",
+          "attrs": {
+            "IP": "198.51.100.34",
+            "MAC": "00:00:5E:00:53:1A",
+            "位置": "1F A 區 攝影機5 號位"
+          }
+        },
+        {
+          "label": "CAM-1A-006",
+          "attrs": {
+            "IP": "198.51.100.35",
+            "MAC": "00:00:5E:00:53:1B",
+            "位置": "1F A 區 攝影機6 號位",
+            "備註": "最近一次巡檢未回應"
+          },
+          "status": "missing"
+        },
+        {
+          "label": "CAM-1A-007",
+          "attrs": {
+            "IP": "198.51.100.36",
+            "MAC": "00:00:5E:00:53:1C",
+            "位置": "1F A 區 攝影機7 號位"
+          }
+        },
+        {
+          "label": "CAM-1A-008",
+          "attrs": {
+            "IP": "198.51.100.37",
+            "MAC": "00:00:5E:00:53:1D",
+            "位置": "1F A 區 攝影機8 號位"
+          }
+        }
+      ],
+      "attrs": {
+        "VLAN": 10,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "z1a-ap",
+      "label": "1F A 區 AP",
+      "kind": "ap",
+      "group": "z1a",
+      "count": 4,
+      "attrs": {
+        "VLAN": 10,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "z1a-reader",
+      "label": "1F A 區 門禁讀卡機",
+      "kind": "reader",
+      "group": "z1a",
+      "count": 6,
+      "attrs": {
+        "VLAN": 10,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "poe-1b",
+      "label": "1F B 區 PoE 交換器",
+      "kind": "poe-switch",
+      "group": "z1b",
+      "attrs": {
+        "型號": "PS-24P",
+        "IP": "192.0.2.32",
+        "MAC": "00:00:5E:00:53:1E",
+        "VLAN": 20,
+        "位置": "1F B 區 弱電箱"
+      }
+    },
+    {
+      "id": "z1b-sensor",
+      "label": "1F B 區 感測器",
+      "kind": "sensor",
+      "group": "z1b",
+      "count": 24,
+      "attrs": {
+        "VLAN": 20,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "z1b-camera",
+      "label": "1F B 區 攝影機",
+      "kind": "camera",
+      "group": "z1b",
+      "count": 8,
+      "attrs": {
+        "VLAN": 20,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "z1b-ap",
+      "label": "1F B 區 AP",
+      "kind": "ap",
+      "group": "z1b",
+      "count": 3,
+      "attrs": {
+        "VLAN": 20,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "z1b-reader",
+      "label": "1F B 區 門禁讀卡機",
+      "kind": "reader",
+      "group": "z1b",
+      "count": 4,
+      "attrs": {
+        "VLAN": 20,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "poe-1c",
+      "label": "1F C 區 PoE 交換器",
+      "kind": "poe-switch",
+      "group": "z1c",
+      "attrs": {
+        "型號": "PS-24P",
+        "IP": "192.0.2.33",
+        "MAC": "00:00:5E:00:53:1F",
+        "VLAN": 30,
+        "位置": "1F C 區 弱電箱"
+      }
+    },
+    {
+      "id": "z1c-sensor",
+      "label": "1F C 區 感測器",
+      "kind": "sensor",
+      "group": "z1c",
+      "count": 18,
+      "members": [
+        {
+          "label": "SP-1C-001",
+          "attrs": {
+            "IP": "198.51.100.160",
+            "MAC": "00:00:5E:00:53:20",
+            "位置": "1F C 區 感測器1 號位"
+          }
+        },
+        {
+          "label": "SP-1C-002",
+          "attrs": {
+            "IP": "198.51.100.161",
+            "MAC": "00:00:5E:00:53:21",
+            "位置": "1F C 區 感測器2 號位"
+          }
+        },
+        {
+          "label": "SP-1C-003",
+          "attrs": {
+            "IP": "198.51.100.162",
+            "MAC": "00:00:5E:00:53:22",
+            "位置": "1F C 區 感測器3 號位"
+          }
+        },
+        {
+          "label": "SP-1C-004",
+          "attrs": {
+            "IP": "198.51.100.163",
+            "MAC": "00:00:5E:00:53:23",
+            "位置": "1F C 區 感測器4 號位"
+          }
+        },
+        {
+          "label": "SP-1C-005",
+          "attrs": {
+            "IP": "198.51.100.164",
+            "MAC": "00:00:5E:00:53:24",
+            "位置": "1F C 區 感測器5 號位"
+          }
+        },
+        {
+          "label": "SP-1C-006",
+          "attrs": {
+            "IP": "198.51.100.165",
+            "MAC": "00:00:5E:00:53:25",
+            "位置": "1F C 區 感測器6 號位"
+          }
+        }
+      ],
+      "attrs": {
+        "VLAN": 30,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "z1c-camera",
+      "label": "1F C 區 攝影機",
+      "kind": "camera",
+      "group": "z1c",
+      "count": 6,
+      "status": "inferred",
+      "attrs": {
+        "VLAN": 30,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "z1c-ap",
+      "label": "1F C 區 AP",
+      "kind": "ap",
+      "group": "z1c",
+      "count": 2,
+      "attrs": {
+        "VLAN": 30,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "poe-2a",
+      "label": "2F A 區 PoE 交換器",
+      "kind": "poe-switch",
+      "group": "z2a",
+      "attrs": {
+        "型號": "PS-24P",
+        "IP": "192.0.2.34",
+        "MAC": "00:00:5E:00:53:26",
+        "VLAN": 10,
+        "位置": "2F A 區 弱電箱"
+      }
+    },
+    {
+      "id": "z2a-sensor",
+      "label": "2F A 區 感測器",
+      "kind": "sensor",
+      "group": "z2a",
+      "count": 30,
+      "members": [
+        {
+          "label": "SP-2A-001",
+          "attrs": {
+            "IP": "203.0.113.40",
+            "MAC": "00:00:5E:00:53:27",
+            "位置": "2F A 區 感測器1 號位"
+          }
+        },
+        {
+          "label": "SP-2A-002",
+          "attrs": {
+            "IP": "203.0.113.41",
+            "MAC": "00:00:5E:00:53:28",
+            "位置": "2F A 區 感測器2 號位"
+          }
+        },
+        {
+          "label": "SP-2A-003",
+          "attrs": {
+            "IP": "203.0.113.42",
+            "MAC": "00:00:5E:00:53:29",
+            "位置": "2F A 區 感測器3 號位"
+          }
+        },
+        {
+          "label": "SP-2A-004",
+          "attrs": {
+            "IP": "203.0.113.43",
+            "MAC": "00:00:5E:00:53:2A",
+            "位置": "2F A 區 感測器4 號位"
+          }
+        },
+        {
+          "label": "SP-2A-005",
+          "attrs": {
+            "IP": "203.0.113.44",
+            "MAC": "00:00:5E:00:53:2B",
+            "位置": "2F A 區 感測器5 號位"
+          }
+        },
+        {
+          "label": "SP-2A-006",
+          "attrs": {
+            "IP": "203.0.113.45",
+            "MAC": "00:00:5E:00:53:2C",
+            "位置": "2F A 區 感測器6 號位"
+          }
+        },
+        {
+          "label": "SP-2A-007",
+          "attrs": {
+            "IP": "203.0.113.46",
+            "MAC": "00:00:5E:00:53:2D",
+            "位置": "2F A 區 感測器7 號位"
+          }
+        },
+        {
+          "label": "SP-2A-008",
+          "attrs": {
+            "IP": "203.0.113.47",
+            "MAC": "00:00:5E:00:53:2E",
+            "位置": "2F A 區 感測器8 號位",
+            "備註": "最近一次巡檢未回應"
+          },
+          "status": "missing"
+        },
+        {
+          "label": "SP-2A-009",
+          "attrs": {
+            "IP": "203.0.113.48",
+            "MAC": "00:00:5E:00:53:2F",
+            "位置": "2F A 區 感測器9 號位"
+          }
+        },
+        {
+          "label": "SP-2A-010",
+          "attrs": {
+            "IP": "203.0.113.49",
+            "MAC": "00:00:5E:00:53:30",
+            "位置": "2F A 區 感測器10 號位"
+          }
+        },
+        {
+          "label": "SP-2A-011",
+          "attrs": {
+            "IP": "203.0.113.50",
+            "MAC": "00:00:5E:00:53:31",
+            "位置": "2F A 區 感測器11 號位"
+          }
+        },
+        {
+          "label": "SP-2A-012",
+          "attrs": {
+            "IP": "203.0.113.51",
+            "MAC": "00:00:5E:00:53:32",
+            "位置": "2F A 區 感測器12 號位"
+          }
+        }
+      ],
+      "attrs": {
+        "VLAN": 10,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "z2a-camera",
+      "label": "2F A 區 攝影機",
+      "kind": "camera",
+      "group": "z2a",
+      "count": 10,
+      "attrs": {
+        "VLAN": 10,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "z2a-ap",
+      "label": "2F A 區 AP",
+      "kind": "ap",
+      "group": "z2a",
+      "count": 5,
+      "attrs": {
+        "VLAN": 10,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "z2a-reader",
+      "label": "2F A 區 門禁讀卡機",
+      "kind": "reader",
+      "group": "z2a",
+      "count": 8,
+      "attrs": {
+        "VLAN": 10,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "poe-2b",
+      "label": "2F B 區 PoE 交換器",
+      "kind": "poe-switch",
+      "group": "z2b",
+      "attrs": {
+        "型號": "PS-24P",
+        "IP": "192.0.2.35",
+        "MAC": "00:00:5E:00:53:33",
+        "VLAN": 20,
+        "位置": "2F B 區 弱電箱"
+      }
+    },
+    {
+      "id": "z2b-sensor",
+      "label": "2F B 區 感測器",
+      "kind": "sensor",
+      "group": "z2b",
+      "count": 22,
+      "status": "inferred",
+      "attrs": {
+        "VLAN": 20,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "z2b-camera",
+      "label": "2F B 區 攝影機",
+      "kind": "camera",
+      "group": "z2b",
+      "count": 7,
+      "attrs": {
+        "VLAN": 20,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "z2b-ap",
+      "label": "2F B 區 AP",
+      "kind": "ap",
+      "group": "z2b",
+      "count": 3,
+      "attrs": {
+        "VLAN": 20,
+        "供電": "PoE"
+      }
+    },
+    {
+      "id": "ap-2b-old",
+      "label": "2F B 區 舊 AP",
+      "kind": "ap",
+      "group": "z2b",
+      "status": "missing",
+      "attrs": {
+        "IP": "203.0.113.200",
+        "MAC": "00:00:5E:00:53:34",
+        "備註": "已拆除或斷線，待確認"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "sw-1f",
+      "target": "poe-1a",
+      "sourcePort": "ge-0/0/1",
+      "targetPort": "ge-0/1/0",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "poe-1a",
+      "target": "z1a-sensor",
+      "sourcePort": "ge-0/0/1",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "poe-1a",
+      "target": "z1a-camera",
+      "sourcePort": "ge-0/0/2",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "poe-1a",
+      "target": "z1a-ap",
+      "sourcePort": "ge-0/0/3",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "poe-1a",
+      "target": "z1a-reader",
+      "sourcePort": "ge-0/0/4",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "sw-1f",
+      "target": "poe-1b",
+      "sourcePort": "ge-0/0/2",
+      "targetPort": "ge-0/1/0",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "poe-1b",
+      "target": "z1b-sensor",
+      "sourcePort": "ge-0/0/1",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "poe-1b",
+      "target": "z1b-camera",
+      "sourcePort": "ge-0/0/2",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "poe-1b",
+      "target": "z1b-ap",
+      "sourcePort": "ge-0/0/3",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "poe-1b",
+      "target": "z1b-reader",
+      "sourcePort": "ge-0/0/4",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "sw-1f",
+      "target": "poe-1c",
+      "sourcePort": "ge-0/0/3",
+      "targetPort": "ge-0/1/0",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "poe-1c",
+      "target": "z1c-sensor",
+      "sourcePort": "ge-0/0/1",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "poe-1c",
+      "target": "z1c-camera",
+      "sourcePort": "ge-0/0/2",
+      "kind": "copper",
+      "speed": "1G",
+      "status": "inferred"
+    },
+    {
+      "source": "poe-1c",
+      "target": "z1c-ap",
+      "sourcePort": "ge-0/0/3",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "sw-2f",
+      "target": "poe-2a",
+      "sourcePort": "ge-0/0/1",
+      "targetPort": "ge-0/1/0",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "poe-2a",
+      "target": "z2a-sensor",
+      "sourcePort": "ge-0/0/1",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "poe-2a",
+      "target": "z2a-camera",
+      "sourcePort": "ge-0/0/2",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "poe-2a",
+      "target": "z2a-ap",
+      "sourcePort": "ge-0/0/3",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "poe-2a",
+      "target": "z2a-reader",
+      "sourcePort": "ge-0/0/4",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "sw-2f",
+      "target": "poe-2b",
+      "sourcePort": "ge-0/0/2",
+      "targetPort": "ge-0/1/0",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "poe-2b",
+      "target": "z2b-sensor",
+      "sourcePort": "ge-0/0/1",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "poe-2b",
+      "target": "z2b-camera",
+      "sourcePort": "ge-0/0/2",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "poe-2b",
+      "target": "z2b-ap",
+      "sourcePort": "ge-0/0/3",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "id": "e-isp-fw",
+      "source": "isp",
+      "target": "fw",
+      "sourcePort": "handoff",
+      "targetPort": "ge-0/0/0",
+      "kind": "fiber",
+      "speed": "1G"
+    },
+    {
+      "source": "fw",
+      "target": "core1",
+      "sourcePort": "xe-0/1/0",
+      "targetPort": "xe-0/0/0",
+      "kind": "fiber",
+      "speed": "10G"
+    },
+    {
+      "source": "fw",
+      "target": "core2",
+      "sourcePort": "xe-0/1/1",
+      "targetPort": "xe-0/0/0",
+      "kind": "fiber",
+      "speed": "10G"
+    },
+    {
+      "id": "e-core-lacp",
+      "source": "core1",
+      "target": "core2",
+      "sourcePort": "ae0 (xe-0/0/46, xe-0/0/47)",
+      "targetPort": "ae0 (xe-0/0/46, xe-0/0/47)",
+      "kind": "lacp",
+      "speed": "20G"
+    },
+    {
+      "source": "core1",
+      "target": "srv-app",
+      "sourcePort": "ge-0/0/10",
+      "targetPort": "eth0",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "core1",
+      "target": "srv-db",
+      "sourcePort": "ge-0/0/11",
+      "targetPort": "eth0",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "core2",
+      "target": "srv-nvr",
+      "sourcePort": "ge-0/0/10",
+      "targetPort": "eth0",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "core2",
+      "target": "srv-mgmt",
+      "sourcePort": "ge-0/0/11",
+      "kind": "copper",
+      "speed": "1G",
+      "status": "inferred"
+    },
+    {
+      "source": "core2",
+      "target": "wlc",
+      "sourcePort": "ge-0/0/12",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "core1",
+      "target": "nas",
+      "sourcePort": "ge-0/0/12",
+      "kind": "copper",
+      "speed": "1G"
+    },
+    {
+      "source": "core1",
+      "target": "ups",
+      "sourcePort": "ge-0/0/20",
+      "kind": "copper",
+      "speed": "1G",
+      "status": "inferred"
+    },
+    {
+      "source": "core1",
+      "target": "sw-1f",
+      "sourcePort": "xe-0/0/10",
+      "targetPort": "xe-0/2/0",
+      "kind": "fiber",
+      "speed": "10G",
+      "id": "e-core1-1f"
+    },
+    {
+      "source": "core2",
+      "target": "sw-1f",
+      "sourcePort": "xe-0/0/10",
+      "targetPort": "xe-0/2/1",
+      "kind": "fiber",
+      "speed": "10G",
+      "id": "e-core2-1f"
+    },
+    {
+      "source": "core1",
+      "target": "sw-2f",
+      "sourcePort": "xe-0/0/11",
+      "targetPort": "xe-0/2/0",
+      "kind": "fiber",
+      "speed": "10G"
+    },
+    {
+      "source": "poe-2b",
+      "target": "ap-2b-old",
+      "sourcePort": "ge-0/0/9",
+      "kind": "copper",
+      "speed": "1G",
+      "status": "missing"
+    }
+  ]
+}
