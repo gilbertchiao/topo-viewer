@@ -10,6 +10,7 @@
 
 - MIT 授權、安全性政策、貢獻指南、行為準則、issue 與 PR 範本。
 - CI 與 Release 自動化（GitHub Actions）、Dependabot。
+- GitHub Pages 線上示範（用範例資料）。
 
 ## [0.1.3] - 2026-12-05
 

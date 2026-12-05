@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>topo-viewer 線上示範</title>
+    <link rel="icon" href="favicon.ico" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f5f7;
+        --surface: #ffffff;
+        --border: #d5d9e0;
+        --text: #1c2330;
+        --muted: #5a6577;
+        --accent: #1f6feb;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #12161d;
+          --surface: #1b212b;
+          --border: #364152;
+          --text: #e6eaf0;
+          --muted: #9aa6b8;
+          --accent: #5b9dff;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          'Noto Sans TC',
+          'PingFang TC',
+          'Microsoft JhengHei',
+          sans-serif;
+        font-size: 17px;
+        line-height: 1.6;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 56px 24px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 2rem;
+      }
+      p {
+        margin: 0 0 16px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      ul {
+        list-style: none;
+        margin: 32px 0;
+        padding: 0;
+        display: grid;
+        gap: 14px;
+      }
+      li a {
+        display: block;
+        padding: 18px 22px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        color: inherit;
+        text-decoration: none;
+      }
+      li a:hover,
+      li a:focus-visible {
+        border-color: var(--accent);
+        outline: none;
+      }
+      li strong {
+        display: block;
+        font-size: 1.15rem;
+        color: var(--accent);
+      }
+      a {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>topo-viewer 線上示範</h1>
+      <p class="muted">場站拓樸圖互動檢視器。以下示範用的都是虛構資料。</p>
+
+      <ul>
+        <li>
+          <a href="network-sample.html">
+            <strong>網路接線圖</strong>
+            巢狀群組、聚合節點、LACP、推測與不見了的連線。
+          </a>
+        </li>
+        <li>
+          <a href="service-sample.html">
+            <strong>服務流向圖</strong>
+            server 之間與對外的連線，含協定與 port。
+          </a>
+        </li>
+        <li>
+          <a href="viewer.html">
+            <strong>空白的檢視器</strong>
+            拖放或選擇自己的 JSON 檔。資料只在你的瀏覽器裡讀取，不會上傳。
+          </a>
+        </li>
+      </ul>
+
+      <p>
+        示範頁就是用 <code>embed.js</code> 把範例資料內嵌進 <code>viewer.html</code>
+        產生的單檔 HTML，下載後離線也能開。
+      </p>
+      <p>
+        原始碼、下載與資料格式說明：<a href="https://github.com/gilbertchiao/topo-viewer"
+          >github.com/gilbertchiao/topo-viewer</a
+        >
+      </p>
+    </main>
+  </body>
+</html>

@@ -6,6 +6,8 @@
 - 資料是一份 JSON，格式見 [docs/data-format.md](docs/data-format.md)。
 - 這個 repo 只放檢視器與**虛構**範例。真實場站的資料不要 commit 進來。
 
+**線上示範**（虛構資料）：<https://gilbertchiao.github.io/topo-viewer/>
+
 ## 取得
 
 到 [Releases](../../releases) 下載三個檔案，放在同一個目錄：
@@ -128,6 +130,11 @@ npm run format       # Prettier
 ### CI
 
 每次 push 到 `main` 與每個 PR，GitHub Actions 會跑格式檢查、測試、建置，並用建置出來的 `embed.js` 檢查、內嵌範例。
+
+### 線上示範
+
+`main` 有新 commit 時，GitHub Actions 會用 `examples/` 的範例重建示範網站並部署到 GitHub Pages。
+本機可用 `npm run build && npm run build:pages` 產生同一份內容到 `dist/site/`。
 
 ### 發布
 
