@@ -6,6 +6,11 @@
 
 ## [Unreleased]
 
+### 變更
+
+- Release 說明改為取自 `CHANGELOG.md` 裡該版本的段落。
+- 以 npm `overrides` 將測試工具相依的 glob、minimatch 升到已修補的版本。
+
 ## [0.1.4] - 2026-12-05
 
 檢視器的行為與資料格式都沒有變。這是第一個由 GitHub Actions 自動建置並發布的版本。

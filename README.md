@@ -142,11 +142,14 @@ npm run format       # Prettier
 
 ```bash
 npm version <patch|minor|major> --no-git-tag-version   # 改 package.json 的版本
+# 編輯 CHANGELOG.md：把 Unreleased 的內容移到新的「## [X.Y.Z] - 日期」段落
 git commit -am "chore: bump version to X.Y.Z"
 git tag vX.Y.Z && git push origin main vX.Y.Z
 ```
 
-tag 必須和 `package.json` 的版本一致，否則發布會失敗。Release 說明自動產生，需要的話事後在 GitHub 上補充。
+tag 必須和 `package.json` 的版本一致，否則發布會失敗。
+Release 說明取自 `CHANGELOG.md` 裡該版本的段落（`## [X.Y.Z]`），所以打 tag 前要先把這一版的變更寫進去；
+找不到或是空的，發布也會失敗。
 
 ## 參與與回報
 
