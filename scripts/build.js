@@ -36,6 +36,12 @@ const ICONS = [
   'upload',
   'external-link',
   'locate-fixed',
+  'wand-sparkles',
+  'hand',
+  'move',
+  'download',
+  'eraser',
+  'check',
 ];
 
 /**

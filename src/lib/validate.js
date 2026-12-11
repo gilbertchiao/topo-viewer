@@ -14,7 +14,7 @@
  */
 
 const SUPPORTED_MAJOR = 1;
-const KNOWN_MINOR = 0;
+const KNOWN_MINOR = 1;
 
 const SUPPORTED_KEYWORDS = new Set([
   '$schema',
@@ -187,7 +187,10 @@ function checkSchema(value, schema, path, rootSchema, errors) {
 function checkVersion(data) {
   const path = 'schemaVersion';
   if (!Object.prototype.hasOwnProperty.call(data, 'schemaVersion')) {
-    return { error: { path, message: '缺少必填欄位（目前應填 "1.0"）' }, warning: null };
+    return {
+      error: { path, message: `缺少必填欄位（目前應填 "${SUPPORTED_MAJOR}.${KNOWN_MINOR}"）` },
+      warning: null,
+    };
   }
   const version = data.schemaVersion;
   const match = typeof version === 'string' ? /^([0-9]+)\.([0-9]+)$/.exec(version) : null;
@@ -226,7 +229,7 @@ function checkVersion(data) {
 }
 
 /** JSON Schema 表達不了的規則。呼叫前資料必須已通過 schema 檢查。 */
-function checkSemantics(data, errors) {
+function checkSemantics(data, errors, warnings) {
   const groups = data.groups || [];
   const groupIds = new Set();
   const nodeIds = new Set();
@@ -322,6 +325,22 @@ function checkSemantics(data, errors) {
       }
     }
   });
+
+  // 排版調整指到不存在的 id：只警告。手動刪掉節點後，整份資料不該因此載不進來。
+  const offsets = (data.layout && data.layout.offsets) || {};
+  const unknown = Object.keys(offsets).filter((id) => !groupIds.has(id) && !nodeIds.has(id));
+  if (unknown.length > 0) {
+    const shown = unknown
+      .slice(0, 5)
+      .map((id) => `"${id}"`)
+      .join('、');
+    warnings.push({
+      path: 'layout.offsets',
+      message:
+        `排版調整裡有 ${unknown.length} 個 id 找不到對應的節點或群組（${shown}` +
+        `${unknown.length > 5 ? '…' : ''}），這些調整已略過`,
+    });
+  }
 }
 
 /**
@@ -351,7 +370,7 @@ function validateTopology(data, schema) {
   checkSchema(data, schema, '', schema, errors);
   // 結構正確才檢查語意，否則語意檢查會被壞掉的結構拖著丟例外
   if (errors.length === 0) {
-    checkSemantics(data, errors);
+    checkSemantics(data, errors, warnings);
   }
   return { ok: errors.length === 0, errors, warnings };
 }

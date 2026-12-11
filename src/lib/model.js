@@ -389,6 +389,80 @@ function tracePathsForGroup(model, groupId) {
   return result;
 }
 
+/* -------------------------------------------------------------------- */
+/* 手動微調排版                                                          */
+/* -------------------------------------------------------------------- */
+
+const LAYOUT_MINOR = 1; // layout 欄位是 schemaVersion 1.1 新增的
+
+/**
+ * 把資料裡的 layout.offsets 整理成 Map。找不到的 id、位移為 0 的項目都丟掉。
+ * @param {object} model buildModel 的結果
+ * @param {?object} layout 資料裡的 layout（可以沒有）
+ * @returns {Map<string, {dx:number, dy:number}>}
+ */
+function readOffsets(model, layout) {
+  const offsets = new Map();
+  const raw = (layout && layout.offsets) || {};
+  for (const id of Object.keys(raw)) {
+    if (!model.nodeById.has(id) && !model.groupById.has(id)) continue;
+    const { dx, dy } = raw[id];
+    if (dx === 0 && dy === 0) continue;
+    offsets.set(id, { dx, dy });
+  }
+  return offsets;
+}
+
+/**
+ * 某個節點或群組實際要套用的位移：自己的，加上所有上層群組的。
+ * 群組的位移因此不論它是收合（移動方塊）還是展開（整群一起移）都有效。
+ * @returns {{dx:number, dy:number}}
+ */
+function effectiveOffset(model, offsets, id) {
+  let dx = 0;
+  let dy = 0;
+  for (const key of [id, ...ancestorsOf(model, id)]) {
+    const offset = offsets.get(key);
+    if (!offset) continue;
+    dx += offset.dx;
+    dy += offset.dy;
+  }
+  return { dx, dy };
+}
+
+/**
+ * 組出要匯出的資料：原始資料原封不動，只換掉 layout.offsets。
+ * 有位移時 schemaVersion 至少是 1.1；沒有位移時不留 offsets，版本維持原樣。
+ * 不會改動傳入的 data。
+ * @param {object} data 載入時的原始資料
+ * @param {Map<string, {dx:number, dy:number}>} offsets
+ * @returns {object}
+ */
+function buildExport(data, offsets) {
+  const result = { ...data };
+  const entries = [...offsets.entries()]
+    .filter(([, offset]) => offset.dx !== 0 || offset.dy !== 0)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+
+  const layout = { ...(data.layout || {}) };
+  delete layout.offsets;
+  if (entries.length > 0) {
+    layout.offsets = Object.fromEntries(
+      entries.map(([id, offset]) => [id, { dx: offset.dx, dy: offset.dy }]),
+    );
+  }
+  if (Object.keys(layout).length > 0) result.layout = layout;
+  else delete result.layout;
+
+  if (entries.length > 0) {
+    const match = /^([0-9]+)\.([0-9]+)$/.exec(String(data.schemaVersion));
+    if (match && Number(match[2]) < LAYOUT_MINOR) {
+      result.schemaVersion = `${match[1]}.${LAYOUT_MINOR}`;
+    }
+  }
+  return result;
+}
+
 module.exports = {
   EDGE_PREFIX,
   META_PREFIX,
@@ -404,4 +478,7 @@ module.exports = {
   tracePaths,
   tracePathsForGroup,
   valueToText,
+  readOffsets,
+  effectiveOffset,
+  buildExport,
 };

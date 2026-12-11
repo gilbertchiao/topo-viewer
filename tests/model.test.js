@@ -844,3 +844,105 @@ describe('tracePathsForGroup', () => {
     for (const key of Object.keys(result)) expect(result[key].size).toBe(0);
   });
 });
+
+describe('手動微調排版', () => {
+  const { readOffsets, effectiveOffset, buildExport } = require('../src/lib/model');
+
+  /** root ⊃ zone ⊃ n1；n2 不在任何群組 */
+  function makeNested(overrides = {}) {
+    return makeData({
+      groups: [
+        { id: 'root', label: 'Root' },
+        { id: 'zone', label: 'Zone', parent: 'root' },
+      ],
+      nodes: [
+        { id: 'n1', label: 'N1', group: 'zone' },
+        { id: 'n2', label: 'N2' },
+      ],
+      edges: [{ source: 'n1', target: 'n2' }],
+      ...overrides,
+    });
+  }
+
+  describe('readOffsets', () => {
+    it('沒有 layout 時是空的', () => {
+      expect(readOffsets(buildModel(makeNested()), undefined).size).toBe(0);
+    });
+
+    it('丟掉找不到的 id 與位移為 0 的項目', () => {
+      const layout = {
+        offsets: { n1: { dx: 5, dy: 0 }, gone: { dx: 9, dy: 9 }, n2: { dx: 0, dy: 0 } },
+      };
+      const offsets = readOffsets(buildModel(makeNested()), layout);
+      expect([...offsets.entries()]).toEqual([['n1', { dx: 5, dy: 0 }]]);
+    });
+  });
+
+  describe('effectiveOffset', () => {
+    const model = buildModel(makeNested());
+    const offsets = new Map([
+      ['root', { dx: 100, dy: 0 }],
+      ['zone', { dx: 0, dy: 20 }],
+      ['n1', { dx: 3, dy: 4 }],
+    ]);
+
+    it('節點：自己加上所有上層群組', () => {
+      expect(effectiveOffset(model, offsets, 'n1')).toEqual({ dx: 103, dy: 24 });
+    });
+
+    it('群組：自己加上層', () => {
+      expect(effectiveOffset(model, offsets, 'zone')).toEqual({ dx: 100, dy: 20 });
+    });
+
+    it('沒有位移的是 0', () => {
+      expect(effectiveOffset(model, offsets, 'n2')).toEqual({ dx: 0, dy: 0 });
+    });
+  });
+
+  describe('buildExport', () => {
+    it('有位移：加上 layout、版本升到 1.1、其餘原封不動，也不改動原始資料', () => {
+      const data = makeNested();
+      const before = JSON.stringify(data);
+      const result = buildExport(
+        data,
+        new Map([
+          ['n2', { dx: 1, dy: 2 }],
+          ['n1', { dx: 3, dy: 4 }],
+        ]),
+      );
+      expect(JSON.stringify(data)).toBe(before);
+      expect(result.schemaVersion).toBe('1.1');
+      expect(result.layout).toEqual({ offsets: { n1: { dx: 3, dy: 4 }, n2: { dx: 1, dy: 2 } } });
+      expect(Object.keys(result.layout.offsets)).toEqual(['n1', 'n2']);
+      expect(result.nodes).toBe(data.nodes);
+      expect(Object.keys(result).slice(0, 4)).toEqual(Object.keys(data).slice(0, 4));
+    });
+
+    it('沒有位移：不寫 layout，版本維持原樣', () => {
+      const data = makeNested({ layout: { offsets: { n1: { dx: 3, dy: 4 } } } });
+      const result = buildExport(data, new Map());
+      expect(result.schemaVersion).toBe('1.0');
+      expect('layout' in result).toBe(false);
+    });
+
+    it('位移為 0 的項目不匯出', () => {
+      const result = buildExport(makeNested(), new Map([['n1', { dx: 0, dy: 0 }]]));
+      expect('layout' in result).toBe(false);
+    });
+
+    it('版本已經比 1.1 新時不降版', () => {
+      const result = buildExport(
+        makeNested({ schemaVersion: '1.3' }),
+        new Map([['n1', { dx: 1, dy: 0 }]]),
+      );
+      expect(result.schemaVersion).toBe('1.3');
+    });
+
+    it('匯出的結果通過檢查', () => {
+      const schema = require('../schema/topology.schema.json');
+      const { validateTopology } = require('../src/lib/validate');
+      const result = buildExport(makeNested(), new Map([['zone', { dx: -7, dy: 12 }]]));
+      expect(validateTopology(result, schema)).toEqual({ ok: true, errors: [], warnings: [] });
+    });
+  });
+});

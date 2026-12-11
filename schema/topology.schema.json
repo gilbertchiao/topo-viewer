@@ -11,7 +11,7 @@
     "schemaVersion": {
       "type": "string",
       "pattern": "^[0-9]+\\.[0-9]+$",
-      "description": "格式版本，MAJOR.MINOR。檢視器支援 1.x。"
+      "description": "格式版本，MAJOR.MINOR。檢視器支援 1.x；有 layout 時應填 1.1。"
     },
     "meta": {
       "type": "object",
@@ -39,9 +39,30 @@
     "edges": {
       "type": "array",
       "items": { "$ref": "#/$defs/edge" }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "選填（1.1 新增）。手動微調排版的結果，由檢視器的「匯出 JSON」產生。",
+      "properties": {
+        "offsets": {
+          "type": "object",
+          "description": "key 是節點或群組的 id，值是相對於自動排版位置的位移。群組的位移會套用到它底下的所有東西。找不到的 id 只會警告並略過。",
+          "additionalProperties": { "$ref": "#/$defs/offset" }
+        }
+      }
     }
   },
   "$defs": {
+    "offset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dx", "dy"],
+      "properties": {
+        "dx": { "type": "integer", "description": "往右為正，單位是圖上座標（不受縮放影響）。" },
+        "dy": { "type": "integer", "description": "往下為正。" }
+      }
+    },
     "id": {
       "type": "string",
       "minLength": 1,

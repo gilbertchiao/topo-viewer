@@ -95,6 +95,14 @@
     projection: null,
     searchHits: [],
     searchActive: -1,
+    // 手動微調排版
+    raw: null, // 載入時的原始資料，匯出時原封不動寫回去
+    fileName: '', // 載入的檔名；內嵌資料沒有
+    offsets: new Map(), // 節點或群組 id → { dx, dy }，相對於自動排版的位移
+    savedOffsets: '', // 載入或上次匯出時的位移（序列化），用來判斷有沒有尚未匯出的調整
+    layoutMode: 'auto', // 'auto'：自動排版；'adjusted'：自動排版加上位移
+    editing: false, // 調整排版中（可拖曳）
+    autoPositions: new Map(), // 畫面上每個末端元素在自動排版下的位置，用來從拖曳結果反推位移
   };
 
   /* ------------------------------------------------------------------ */
@@ -216,8 +224,9 @@
    * 載入一份 JSON 文字。失敗時顯示錯誤畫面，並保留原本已載入的圖。
    * @param {string} text JSON 內容
    * @param {string} sourceName 來源名稱（檔名或「內嵌資料」），給錯誤訊息用
+   * @param {string} [fileName] 檔名，匯出時沿用；內嵌資料不傳
    */
-  function loadText(text, sourceName) {
+  function loadText(text, sourceName, fileName) {
     let data;
     try {
       data = JSON.parse(text);
@@ -228,10 +237,10 @@
       ]);
       return false;
     }
-    return loadData(data, sourceName);
+    return loadData(data, sourceName, fileName);
   }
 
-  function loadData(data, sourceName) {
+  function loadData(data, sourceName, fileName) {
     let result;
     try {
       result = TopoValidate.validateTopology(data, TOPO_SCHEMA);
@@ -259,6 +268,13 @@
     state.model = TopoModel.buildModel(data);
     state.expanded = TopoModel.initialExpanded(state.model);
     state.selected = null;
+    state.raw = data;
+    state.fileName = fileName || '';
+    state.offsets = TopoModel.readOffsets(state.model, data.layout);
+    state.savedOffsets = serializeOffsets();
+    state.editing = false;
+    // 資料帶著排版調整時，預設就用調整後的排版顯示
+    state.layoutMode = state.offsets.size > 0 ? 'adjusted' : 'auto';
     assignKindStyles();
     updateHeader();
     for (const id of [
@@ -269,9 +285,12 @@
       'btn-zoom-out',
       'btn-fit',
       'btn-legend',
+      'btn-edit-layout',
+      'btn-export',
     ]) {
       $(id).disabled = false;
     }
+    updateLayoutControls();
     $('search-input').value = '';
     hideSearchResults();
     initCytoscape();
@@ -286,8 +305,14 @@
 
   function readFile(file) {
     if (!file) return;
+    if (
+      isLayoutDirty() &&
+      !window.confirm('目前的排版調整還沒匯出，載入新檔案後會消失。要繼續載入嗎？')
+    ) {
+      return;
+    }
     const reader = new FileReader();
-    reader.onload = () => loadText(String(reader.result), `「${file.name}」`);
+    reader.onload = () => loadText(String(reader.result), `「${file.name}」`, file.name);
     reader.onerror = () => {
       console.error('讀取檔案失敗：', reader.error);
       showError('無法載入', `讀不到檔案「${file.name}」。`, [
@@ -536,9 +561,11 @@
       minZoom: 0.05,
       maxZoom: 3,
       boxSelectionEnabled: false,
-      autoungrabify: true, // 位置由排版決定，不開放拖曳節點，避免誤觸把圖拉亂
+      autoungrabify: true, // 平常不開放拖曳，避免誤觸把圖拉亂；按「調整排版」才打開
     });
     state.cy = cy;
+
+    cy.on('dragfree', 'node', recordDrag);
 
     cy.on('tap', (event) => {
       const target = event.target;
@@ -567,8 +594,9 @@
       select({ type: 'node', id: target.id() });
     });
 
-    cy.on('mouseover', 'node, edge', () => {
-      $('cy').style.cursor = 'pointer';
+    cy.on('mouseover', 'node, edge', (event) => {
+      const target = event.target;
+      $('cy').style.cursor = target.isNode() && target.grabbable() ? 'grab' : 'pointer';
     });
     cy.on('mouseout', 'node, edge', () => {
       $('cy').style.cursor = '';
@@ -729,6 +757,7 @@
       cy.add(elements);
     });
     runLayout();
+    applyGrabState();
     applyHighlight();
 
     if (opts.fit) {
@@ -844,6 +873,188 @@
         placeholder.remove();
       }
     });
+
+    applyOffsets();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 手動微調排版                                                        */
+  /* ------------------------------------------------------------------ */
+
+  /** 畫面上的末端元素（節點、收合的群組）。展開的群組的位置是由裡面的東西決定的，不在此列。 */
+  function leafNodes() {
+    return state.cy.nodes().filter((node) => !node.isParent());
+  }
+
+  /**
+   * 記下自動排版的位置；顯示「調整後排版」時，再把位移加上去。
+   * 必須在方陣填完、佔位節點移除之後，定位畫面之前呼叫。
+   */
+  function applyOffsets() {
+    state.autoPositions = new Map();
+    const adjusted = state.layoutMode === 'adjusted';
+    state.cy.batch(() => {
+      leafNodes().forEach((node) => {
+        const auto = { ...node.position() };
+        state.autoPositions.set(node.id(), auto);
+        if (!adjusted) return;
+        const offset = TopoModel.effectiveOffset(state.model, state.offsets, node.id());
+        if (offset.dx !== 0 || offset.dy !== 0) {
+          node.position({ x: auto.x + offset.dx, y: auto.y + offset.dy });
+        }
+      });
+    });
+  }
+
+  /**
+   * 每次重畫後設定哪些東西可以拖。
+   * 展開的群組一律不可拖，在它的空白處拖曳是平移畫面（panify）：預設畫面幾乎都在展開的群組裡，
+   * 不這樣做就只剩群組外的一點空白可以平移。節點與收合的群組只有調整排版中才可以拖。
+   */
+  function applyGrabState() {
+    const cy = state.cy;
+    cy.autoungrabify(!state.editing);
+    cy.nodes().forEach((node) => {
+      if (node.isParent()) {
+        node.ungrabify();
+        node.panify();
+      } else if (state.editing) {
+        node.grabify();
+      }
+    });
+  }
+
+  /**
+   * 拖曳結束：從實際位置反推位移。
+   * 位置 ＝ 自動排版的位置 ＋ 自己的位移 ＋ 上層群組的位移，所以自己的位移 ＝ 位置 − 自動位置 − 上層的。
+   * 一次可能有多個元素被移動，所以全部比對一遍，只更新位置和預期不同的。
+   */
+  function recordDrag() {
+    if (!state.editing) return;
+    let changed = 0;
+    state.cy.batch(() => {
+      leafNodes().forEach((node) => {
+        const id = node.id();
+        const auto = state.autoPositions.get(id);
+        if (!auto) return;
+        const effective = TopoModel.effectiveOffset(state.model, state.offsets, id);
+        const position = node.position();
+        const moveX = position.x - (auto.x + effective.dx);
+        const moveY = position.y - (auto.y + effective.dy);
+        if (Math.abs(moveX) <= 0.5 && Math.abs(moveY) <= 0.5) return;
+
+        const own = state.offsets.get(id) || { dx: 0, dy: 0 };
+        const next = { dx: Math.round(own.dx + moveX), dy: Math.round(own.dy + moveY) };
+        if (next.dx === 0 && next.dy === 0) state.offsets.delete(id);
+        else state.offsets.set(id, next);
+        // 位移只存整數，把畫面上的位置對齊到存下來的值，匯出再載入才會一模一樣
+        node.position({
+          x: auto.x + effective.dx - own.dx + next.dx,
+          y: auto.y + effective.dy - own.dy + next.dy,
+        });
+        changed += 1;
+      });
+    });
+    if (changed > 0) {
+      console.debug(`排版調整：更新了 ${changed} 個元素的位移，目前共 ${state.offsets.size} 筆`);
+      updateLayoutControls();
+    }
+  }
+
+  /** 把目前的位移排成固定順序的字串，用來比對有沒有變動。 */
+  function serializeOffsets() {
+    return JSON.stringify(TopoModel.buildExport({}, state.offsets).layout || {});
+  }
+
+  function isLayoutDirty() {
+    return Boolean(state.model) && serializeOffsets() !== state.savedOffsets;
+  }
+
+  /** 依目前狀態更新工具列上和排版有關的按鈕。 */
+  function updateLayoutControls() {
+    const loaded = Boolean(state.model);
+    const canSwitch = loaded && (state.offsets.size > 0 || state.editing);
+    $('btn-layout-auto').disabled = !canSwitch;
+    $('btn-layout-adjusted').disabled = !canSwitch;
+    $('btn-layout-auto').setAttribute('aria-pressed', String(state.layoutMode === 'auto'));
+    $('btn-layout-adjusted').setAttribute('aria-pressed', String(state.layoutMode === 'adjusted'));
+    $('btn-edit-layout').setAttribute('aria-pressed', String(state.editing));
+    $('edit-bar').hidden = !state.editing;
+    $('btn-clear-layout').disabled = state.offsets.size === 0;
+    const dirty = isLayoutDirty();
+    $('btn-export').classList.toggle('dirty', dirty);
+    $('btn-export').title = dirty
+      ? '下載含排版調整的 JSON（有尚未匯出的調整）'
+      : '下載含排版調整的 JSON';
+  }
+
+  /**
+   * 切換自動排版／調整後排版。畫面的縮放與位置不動，方便比較兩者。
+   * @param {'auto'|'adjusted'} mode
+   */
+  function setLayoutMode(mode) {
+    if (!state.model) return;
+    if (mode === 'auto') state.editing = false; // 自動排版沒有東西可以拖
+    if (state.layoutMode !== mode) {
+      state.layoutMode = mode;
+      render({ keepViewport: true });
+    } else {
+      applyGrabState();
+    }
+    updateLayoutControls();
+  }
+
+  /** 進入或離開「調整排版」。進入時一定是在調整後排版上拖。 */
+  function setEditing(editing) {
+    if (!state.model) return;
+    state.editing = editing;
+    if (editing && state.layoutMode !== 'adjusted') {
+      state.layoutMode = 'adjusted';
+      render({ keepViewport: true });
+    } else if (!editing && state.offsets.size === 0 && state.layoutMode !== 'auto') {
+      // 什麼都沒調就離開：回到自動排版（兩者此時畫面相同，不必重畫）
+      state.layoutMode = 'auto';
+      applyGrabState();
+    } else {
+      applyGrabState();
+    }
+    updateLayoutControls();
+  }
+
+  function clearLayout() {
+    if (state.offsets.size === 0) return;
+    if (!window.confirm(`要清除全部 ${state.offsets.size} 筆排版調整，回到自動排版的位置嗎？`)) {
+      return;
+    }
+    state.offsets = new Map();
+    render({ keepViewport: true });
+    updateLayoutControls();
+  }
+
+  /** 下載「原始資料＋目前的排版調整」。 */
+  function exportJson() {
+    if (!state.model) return;
+    let url;
+    try {
+      const data = TopoModel.buildExport(state.raw, state.offsets);
+      const text = `${JSON.stringify(data, null, 2)}\n`;
+      // 檔名沿用載入的檔名；內嵌資料沒有檔名，用標題（去掉檔名不能用的字元）
+      const fallback = `${state.model.meta.title.replace(/[\\/:*?"<>|\s]+/g, '_')}.json`;
+      const fileName = state.fileName || fallback;
+      url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      const link = el('a', { href: url, download: fileName });
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      state.savedOffsets = serializeOffsets();
+      updateLayoutControls();
+      console.info(`已匯出 ${fileName}：${state.offsets.size} 筆排版調整`);
+    } catch (error) {
+      console.error('匯出失敗：', error);
+      showNotice(`匯出失敗：${String(error.message || error)}`);
+    } finally {
+      if (url) window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
   }
 
   /**
@@ -1756,6 +1967,18 @@
       state.expanded = TopoModel.initialExpanded(state.model);
       render({ fit: true });
       renderDetail();
+    });
+    $('btn-layout-auto').addEventListener('click', () => setLayoutMode('auto'));
+    $('btn-layout-adjusted').addEventListener('click', () => setLayoutMode('adjusted'));
+    $('btn-edit-layout').addEventListener('click', () => setEditing(!state.editing));
+    $('btn-edit-done').addEventListener('click', () => setEditing(false));
+    $('btn-clear-layout').addEventListener('click', clearLayout);
+    $('btn-export').addEventListener('click', exportJson);
+    // 有尚未匯出的調整時，關閉或重新整理前讓瀏覽器提醒
+    window.addEventListener('beforeunload', (event) => {
+      if (!isLayoutDirty()) return;
+      event.preventDefault();
+      event.returnValue = '';
     });
     $('btn-legend').addEventListener('click', () => {
       $('legend').hidden = !$('legend').hidden;

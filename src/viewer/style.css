@@ -413,6 +413,72 @@ svg.lucide {
   box-shadow: var(--shadow);
 }
 
+/* ---------- 排版調整 ---------- */
+
+.segmented {
+  display: inline-flex;
+}
+
+.segmented button:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.segmented button:last-child {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  margin-left: -1px;
+}
+
+button[aria-pressed='true']:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* 有尚未匯出的調整時，匯出鈕右上角顯示一個點 */
+#btn-export {
+  position: relative;
+}
+
+#btn-export.dirty::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger, #d6336c);
+  border: 2px solid var(--surface);
+}
+
+.edit-bar {
+  position: absolute;
+  z-index: 20;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(94%, 860px);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.edit-bar[hidden] {
+  display: none;
+}
+
+.edit-bar button.primary {
+  padding: 7px 14px;
+}
+
 /* ---------- 圖例 ---------- */
 
 .legend {

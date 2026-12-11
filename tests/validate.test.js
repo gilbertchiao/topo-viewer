@@ -666,3 +666,52 @@ describe('formatIssues', () => {
     expect(lines).toEqual(['nodes[0].label：缺少必填欄位']);
   });
 });
+
+describe('validateTopology：layout（排版調整）', () => {
+  it('合法的 offsets 通過，沒有 warning', () => {
+    const result = validate(
+      makeLinked({ schemaVersion: '1.1', layout: { offsets: { n1: { dx: 10, dy: -5 } } } }),
+    );
+    expect(result).toEqual({ ok: true, errors: [], warnings: [] });
+  });
+
+  it('可以指向群組', () => {
+    const result = validate(
+      makeLinked({
+        schemaVersion: '1.1',
+        groups: [{ id: 'g1', label: 'G1' }],
+        layout: { offsets: { g1: { dx: 0, dy: 30 } } },
+      }),
+    );
+    expect(result.ok).toBe(true);
+    expect(result.warnings).toEqual([]);
+  });
+
+  it('找不到的 id 只警告，不擋載入', () => {
+    const result = validate(
+      makeLinked({
+        schemaVersion: '1.1',
+        layout: { offsets: { n1: { dx: 1, dy: 1 }, gone: { dx: 1, dy: 1 } } },
+      }),
+    );
+    expect(result.ok).toBe(true);
+    expect(result.warnings).toHaveLength(1);
+    expect(result.warnings[0].path).toBe('layout.offsets');
+    expect(result.warnings[0].message).toContain('"gone"');
+  });
+
+  it('位移必須是整數，且 dx、dy 都要有', () => {
+    const result = validate(
+      makeLinked({ layout: { offsets: { n1: { dx: 1.5, dy: 0 }, n2: { dx: 1 } } } }),
+    );
+    expect(result.ok).toBe(false);
+    expect(pathsOf(result)).toEqual(
+      expect.arrayContaining(['layout.offsets.n1.dx', 'layout.offsets.n2.dy']),
+    );
+  });
+
+  it('layout 底下不接受沒定義的欄位', () => {
+    const result = validate(makeLinked({ layout: { positions: {} } }));
+    expect(result.ok).toBe(false);
+  });
+});

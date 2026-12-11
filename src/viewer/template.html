@@ -38,6 +38,39 @@
           <!--icon:chevrons-down-up--><span>預設收合</span>
         </button>
         <span class="divider"></span>
+        <span class="segmented" role="group" aria-label="排版方式">
+          <button
+            type="button"
+            id="btn-layout-auto"
+            title="用自動排版顯示"
+            aria-pressed="true"
+            disabled
+          >
+            <!--icon:wand-sparkles--><span>自動排版</span>
+          </button>
+          <button
+            type="button"
+            id="btn-layout-adjusted"
+            title="用調整後的排版顯示"
+            aria-pressed="false"
+            disabled
+          >
+            <!--icon:hand--><span>調整後排版</span>
+          </button>
+        </span>
+        <button
+          type="button"
+          id="btn-edit-layout"
+          title="開啟後可以拖曳節點與收合的群組"
+          aria-pressed="false"
+          disabled
+        >
+          <!--icon:move--><span>調整排版</span>
+        </button>
+        <button type="button" id="btn-export" title="下載含排版調整的 JSON" disabled>
+          <!--icon:download--><span>匯出 JSON</span>
+        </button>
+        <span class="divider"></span>
         <button type="button" id="btn-zoom-out" class="icon-only" title="縮小" disabled>
           <!--icon:zoom-out-->
         </button>
@@ -94,6 +127,16 @@
 
         <div id="drop-hint" class="drop-hint" hidden>放開以載入 JSON</div>
         <div id="notice" class="notice" hidden></div>
+
+        <div id="edit-bar" class="edit-bar" hidden>
+          <span>調整排版中：拖曳節點或收合的群組。要搬動整個群組，先收合再拖。</span>
+          <button type="button" id="btn-clear-layout">
+            <!--icon:eraser--><span>清除全部調整</span>
+          </button>
+          <button type="button" id="btn-edit-done" class="primary">
+            <!--icon:check--><span>完成</span>
+          </button>
+        </div>
 
         <aside id="legend" class="legend" hidden>
           <header>
