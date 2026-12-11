@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
 資料格式 `schemaVersion` 升為 1.1（新增選填的 `layout`，1.0 的資料不用改）。
 
 ### 新增
@@ -47,6 +49,7 @@
 - `topology.schema.json`：資料格式的 JSON Schema。
 - 兩份虛構範例：網路接線圖、服務流向圖。
 
-[Unreleased]: https://github.com/gilbertchiao/topo-viewer/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/gilbertchiao/topo-viewer/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/gilbertchiao/topo-viewer/compare/v0.1.4...v0.2.0
 [0.1.4]: https://github.com/gilbertchiao/topo-viewer/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/gilbertchiao/topo-viewer/releases/tag/v0.1.3
